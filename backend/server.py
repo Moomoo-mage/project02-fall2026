@@ -28,7 +28,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.future import select
 from sqlalchemy.orm import sessionmaker
 
-from models import Base, Todo
+from models import Base, NurseryItem
 
 # Step 2: Load environment variables from .env file
 # Looks for .env file in current directory and parent directories
@@ -71,45 +71,68 @@ async def get_db():
 # These are called "Pydantic models" or "schemas"
 # They define the structure of data that will be sent to and from the API
 
+class NurseryItem(BaseModel):
+    genus: str
+    species: str
+    hardiness: str
+    available: bool = False
+    deer_resistant: bool = False
 
-class TodoBase(BaseModel):
-    """Base schema with common fields for todos"""
 
-    title: str
-    description: Optional[str] = None
-    completed: bool = False
+# class TodoBase(BaseModel):
+#     """Base schema with common fields for todos"""
 
+#     title: str
+#     description: Optional[str] = None
+#     completed: bool = False
 
-class TodoCreate(TodoBase):
-    """Schema for creating a new todo"""
-
+class NurserItemCreate(NurseryItemBase):
     pass
 
 
-class TodoUpdate(BaseModel):
-    """Schema for updating a todo - all fields optional"""
+# class TodoCreate(TodoBase):
+#     """Schema for creating a new todo"""
 
-    title: Optional[str] = None
-    description: Optional[str] = None
-    completed: Optional[bool] = None
+#     pass
+
+class NurseryItemUpdate(BaseModel):
+    genus: str
+    species: Optional[str] = None
+    hardiness: Optional[str] = None
+    available: Optional[bool] = None
+    deer_resistant: Optional[bool] = None
 
 
-class TodoResponse(TodoBase):
-    """What a todo looks like when we send it back to the client"""
+# class TodoUpdate(BaseModel):
+#     """Schema for updating a todo - all fields optional"""
 
+#     title: Optional[str] = None
+#     description: Optional[str] = None
+#     completed: Optional[bool] = None
+
+class NurseryItemResponse(NurseryItemBase):
     id: int
     created_at: datetime
     updated_at: datetime
-
-    # This tells Pydantic to automatically convert SQLAlchemy models
-    # (like our Todo model) into this Pydantic model
     class Config:
         from_attributes = True
+
+# class TodoResponse(TodoBase):
+#     """What a todo looks like when we send it back to the client"""
+
+#     id: int
+#     created_at: datetime
+#     updated_at: datetime
+
+#     # This tells Pydantic to automatically convert SQLAlchemy models
+#     # (like our Todo model) into this Pydantic model
+#     class Config:
+#         from_attributes = True
 
 
 # Step 6: Create the FastAPI app
 # This is the main application object - it handles all incoming requests
-app = FastAPI(title="TODO API", description="A simple CRUD API for managing TODO items")
+app = FastAPI(title="Nursery API", description="A simple CRUD API for managing Nursery items")
 
 
 # Step 7: Create database tables on startup
@@ -150,98 +173,139 @@ app.add_middleware(
 
 
 # READ: Get all todos
-@app.get("/todos", response_model=List[TodoResponse])
-async def get_all_todos(db: AsyncSession = Depends(get_db)):
-    """
-    Get all todos from the database.
+# @app.get("/todos", response_model=List[TodoResponse])
+# async def get_all_todos(db: AsyncSession = Depends(get_db)):
+#     """
+#     Get all todos from the database.
 
-    Returns: A list of all todos in the database
-    """
-    result = await db.execute(select(Todo))
-    todos = result.scalars().all()
-    return todos
+#     Returns: A list of all todos in the database
+#     """
+#     result = await db.execute(select(Todo))
+#     todos = result.scalars().all()
+#     return todos
 
+@app.get("/nursery-items", response_model=List[NurseryItemResponse])
+async def get_all_nursery_items(db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(NurseryItem))
+    return result.scalars().all()
 
 # Step 10:
 # CREATE: Create a new todo
-@app.post("/todos", response_model=TodoResponse, status_code=201)
-async def create_todo(todo: TodoCreate, db: AsyncSession = Depends(get_db)):
-    """
-    Create a new todo item.
+# @app.post("/todos", response_model=TodoResponse, status_code=201)
+# async def create_todo(todo: TodoCreate, db: AsyncSession = Depends(get_db)):
+#     """
+#     Create a new todo item.
 
-    Returns: The created todo
-    """
-    # Create a new Todo object from the request data
-    db_todo = Todo(
-        title=todo.title,
-        description=todo.description,
-        completed=todo.completed,
+#     Returns: The created todo
+#     """
+#     # Create a new Todo object from the request data
+#     db_todo = Todo(
+#         title=todo.title,
+#         description=todo.description,
+#         completed=todo.completed,
+#     )
+
+#     # Add it to the database session
+#     db.add(db_todo)
+#     # Commit the transaction to save it
+#     await db.commit()
+#     # Refresh to get the updated data (like the generated ID)
+#     await db.refresh(db_todo)
+
+#     return db_todo
+
+@app.post("/nursery-items", response_model=NurseryItemResponse, status_code=201)
+async def create_nursery_item(item: NurseryItemCreate, db: AsyncSession = Depends(get_db)):
+    db_item = NurseryItem(
+        genus=item.genus,
+        species=item.species,
+        hardiness=item.hardiness,
+        available=item.available,
+        deer_resistant=item.deer_resistant,
     )
-
-    # Add it to the database session
-    db.add(db_todo)
-    # Commit the transaction to save it
+    db.add(db_item)
     await db.commit()
-    # Refresh to get the updated data (like the generated ID)
-    await db.refresh(db_todo)
-
-    return db_todo
-
+    await db.refresh(db_item)
+    return db_item
 
 # Step 11:
 # UPDATE: Update an existing todo (PATCH - partial update)
-@app.patch("/todos/{todo_id}", response_model=TodoResponse)
-async def patch_todo(
-    todo_id: int, todo_update: TodoUpdate, db: AsyncSession = Depends(get_db)
+# @app.patch("/todos/{todo_id}", response_model=TodoResponse)
+# async def patch_todo(
+#     todo_id: int, todo_update: TodoUpdate, db: AsyncSession = Depends(get_db)
+# ):
+#     """
+#     Partially update an existing todo item (PATCH).
+#     Only the fields provided in the request will be updated.
+#     Returns: The updated todo, or a 404 error if not found
+#     """
+#     # Get the existing todo
+#     result = await db.execute(select(Todo).where(Todo.id == todo_id))
+#     db_todo = result.scalar_one_or_none()
+
+#     if db_todo is None:
+#         raise HTTPException(status_code=404, detail=f"Todo with ID {todo_id} not found")
+
+#     # Update only the fields that were provided
+#     update_data = todo_update.model_dump(exclude_unset=True)
+#     for field, value in update_data.items():
+#         setattr(db_todo, field, value)
+
+#     # Update the updated_at timestamp
+#     db_todo.updated_at = datetime.utcnow()
+
+#     # Commit the changes
+#     await db.commit()
+#     await db.refresh(db_todo)
+
+#     return db_todo
+
+@app.patch("/nursery-items/{item_id}", response_model=NurseryItemResponse)
+async def patch_nursery_item(
+    item_id: int, item_update: NurseryItemUpdate, db: AsyncSession = Depends(get_db)
 ):
-    """
-    Partially update an existing todo item (PATCH).
-    Only the fields provided in the request will be updated.
-    Returns: The updated todo, or a 404 error if not found
-    """
-    # Get the existing todo
-    result = await db.execute(select(Todo).where(Todo.id == todo_id))
-    db_todo = result.scalar_one_or_none()
+    result = await db.execute(select(NurseryItem).where(NurseryItem.id == item_id))
+    db_item = result.scalar_one_or_none()
+    if db_item is None:
+        raise HTTPException(status_code=404, detail=f"Nursery item with ID {item_id} not found")
 
-    if db_todo is None:
-        raise HTTPException(status_code=404, detail=f"Todo with ID {todo_id} not found")
-
-    # Update only the fields that were provided
-    update_data = todo_update.model_dump(exclude_unset=True)
-    for field, value in update_data.items():
-        setattr(db_todo, field, value)
-
-    # Update the updated_at timestamp
-    db_todo.updated_at = datetime.utcnow()
-
-    # Commit the changes
+    for field, value in item_update.model_dump(exclude_unset=True).items():
+        setattr(db_item, field, value)
+    db_item.updated_at = datetime.utcnow()
     await db.commit()
-    await db.refresh(db_todo)
-
-    return db_todo
-
+    await db.refresh(db_item)
+    return db_item
 
 # Step 12: DELETE: Delete a todo
-@app.delete("/todos/{todo_id}", status_code=204)
-async def delete_todo(todo_id: int, db: AsyncSession = Depends(get_db)):
-    """
-    Delete a todo item.
+# @app.delete("/todos/{todo_id}", status_code=204)
+# async def delete_todo(todo_id: int, db: AsyncSession = Depends(get_db)):
+#     """
+#     Delete a todo item.
 
-    Returns: 204 No Content if successful, or a 404 error if not found
-    """
-    # Get the existing todo
-    result = await db.execute(select(Todo).where(Todo.id == todo_id))
-    db_todo = result.scalar_one_or_none()
+#     Returns: 204 No Content if successful, or a 404 error if not found
+#     """
+#     # Get the existing todo
+#     result = await db.execute(select(Todo).where(Todo.id == todo_id))
+#     db_todo = result.scalar_one_or_none()
 
-    if db_todo is None:
-        raise HTTPException(status_code=404, detail=f"Todo with ID {todo_id} not found")
+#     if db_todo is None:
+#         raise HTTPException(status_code=404, detail=f"Todo with ID {todo_id} not found")
 
-    # Delete it from the database
-    await db.delete(db_todo)
+#     # Delete it from the database
+#     await db.delete(db_todo)
+#     await db.commit()
+
+#     return None
+
+@app.delete("/nursery-items/{item_id}", status_code=204)
+async def delete_nursery_item(item_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(NurseryItem).where(NurseryItem.id == item_id))
+    db_item = result.scalar_one_or_none()
+    if db_item is None:
+        raise HTTPException(status_code=404, detail=f"Nursery item with ID {item_id} not found")
+    await db.delete(db_item)
     await db.commit()
-
     return None
-
 
 # Step 13: Serve static files (frontend) in production
 # This must come AFTER all API routes so API routes are matched first
