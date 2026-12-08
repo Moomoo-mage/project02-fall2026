@@ -71,7 +71,7 @@ async def get_db():
 # These are called "Pydantic models" or "schemas"
 # They define the structure of data that will be sent to and from the API
 
-class NurseryItem(BaseModel):
+class NurseryItemBase(BaseModel):
     genus: str
     species: str
     hardiness: str
@@ -79,55 +79,25 @@ class NurseryItem(BaseModel):
     deer_resistant: bool = False
 
 
-# class TodoBase(BaseModel):
-#     """Base schema with common fields for todos"""
-
-#     title: str
-#     description: Optional[str] = None
-#     completed: bool = False
-
-class NurserItemCreate(NurseryItemBase):
+class NurseryItemCreate(NurseryItemBase):
     pass
 
 
-# class TodoCreate(TodoBase):
-#     """Schema for creating a new todo"""
-
-#     pass
-
 class NurseryItemUpdate(BaseModel):
-    genus: str
+    genus: Optional[str] = None
     species: Optional[str] = None
     hardiness: Optional[str] = None
     available: Optional[bool] = None
     deer_resistant: Optional[bool] = None
 
 
-# class TodoUpdate(BaseModel):
-#     """Schema for updating a todo - all fields optional"""
-
-#     title: Optional[str] = None
-#     description: Optional[str] = None
-#     completed: Optional[bool] = None
-
 class NurseryItemResponse(NurseryItemBase):
     id: int
     created_at: datetime
     updated_at: datetime
+
     class Config:
         from_attributes = True
-
-# class TodoResponse(TodoBase):
-#     """What a todo looks like when we send it back to the client"""
-
-#     id: int
-#     created_at: datetime
-#     updated_at: datetime
-
-#     # This tells Pydantic to automatically convert SQLAlchemy models
-#     # (like our Todo model) into this Pydantic model
-#     class Config:
-#         from_attributes = True
 
 
 # Step 6: Create the FastAPI app

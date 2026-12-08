@@ -15,3 +15,5 @@ class NurseryItem(Base):
     hardiness = Column(String, nullable=True)
     available = Column(Boolean, default=False)
     deer_resistant = Column(Boolean, default=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
