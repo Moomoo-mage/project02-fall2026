@@ -6,6 +6,8 @@ import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
 import Stack from '@mui/material/Stack';
 import Paper from '@mui/material/Paper';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
 import NurseryItems from './NurseryItems';
 import CreateNurseryItem from './CreateNurseryItem';
 
@@ -13,16 +15,45 @@ const API_URL = 'http://localhost:8000';
 
 export default function App() {
     const [refreshTrigger, setRefreshTrigger] = useState(0);
+    const [snackbar, setSnackbar] = useState({
+        open: false,
+        message: '',
+        severity: 'success',
+    });
 
     function refreshItems() {
         setRefreshTrigger((prev) => prev + 1);
+    }
+
+    function showSnackbar(message, severity = 'success') {
+        setSnackbar({ open: true, message, severity });
+    }
+
+    function handleSnackbarClose(_event, reason) {
+        if (reason === 'clickaway') {
+            return;
+        }
+        setSnackbar((prev) => ({ ...prev, open: false }));
+    }
+
+    function handleItemCreated() {
+        refreshItems();
+        showSnackbar('Plant added');
+    }
+
+    function handleItemDeleted() {
+        showSnackbar('Plant deleted');
     }
 
     return (
         <>
             <AppBar position="static" color="primary" elevation={0}>
                 <Toolbar>
-                    <Typography variant="h1" component="h1" sx={{ flexGrow: 1 }}>
+                    <Typography
+                        variant="h1"
+                        component="h1"
+                        sx={{ flexGrow: 1 }}
+                    >
                         Nursery Inventory
                     </Typography>
                 </Toolbar>
@@ -40,6 +71,7 @@ export default function App() {
                         <NurseryItems
                             API_URL={API_URL}
                             refreshTrigger={refreshTrigger}
+                            onItemDeleted={handleItemDeleted}
                         />
                     </Paper>
                     <Paper elevation={1} sx={{ p: 2 }}>
@@ -52,11 +84,26 @@ export default function App() {
                         </Typography>
                         <CreateNurseryItem
                             API_URL={API_URL}
-                            onItemCreated={refreshItems}
+                            onItemCreated={handleItemCreated}
                         />
                     </Paper>
                 </Stack>
             </Container>
+            <Snackbar
+                open={snackbar.open}
+                autoHideDuration={6000}
+                onClose={handleSnackbarClose}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+            >
+                <Alert
+                    onClose={handleSnackbarClose}
+                    severity={snackbar.severity}
+                    variant="filled"
+                    sx={{ width: '100%' }}
+                >
+                    {snackbar.message}
+                </Alert>
+            </Snackbar>
         </>
     );
 }

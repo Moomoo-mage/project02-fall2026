@@ -6,7 +6,11 @@ import Button from '@mui/material/Button';
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 
-export default function NurseryItems({ API_URL, refreshTrigger }) {
+export default function NurseryItems({
+    API_URL,
+    refreshTrigger,
+    onItemDeleted,
+}) {
     const [items, setItems] = useState([]);
 
     async function fetchItems() {
@@ -20,10 +24,15 @@ export default function NurseryItems({ API_URL, refreshTrigger }) {
     }, [refreshTrigger]);
 
     async function deleteItem(itemId) {
-        await fetch(`${API_URL}/nursery-items/${itemId}`, {
+        const response = await fetch(`${API_URL}/nursery-items/${itemId}`, {
             method: 'DELETE',
         });
-        fetchItems();
+        if (response.ok) {
+            fetchItems();
+            if (onItemDeleted) {
+                onItemDeleted();
+            }
+        }
     }
 
     if (items.length === 0) {
@@ -58,7 +67,9 @@ export default function NurseryItems({ API_URL, refreshTrigger }) {
                             <Chip
                                 size="small"
                                 color={
-                                    item.deer_resistant ? 'secondary' : 'default'
+                                    item.deer_resistant
+                                        ? 'secondary'
+                                        : 'default'
                                 }
                                 variant={
                                     item.deer_resistant ? 'filled' : 'outlined'
