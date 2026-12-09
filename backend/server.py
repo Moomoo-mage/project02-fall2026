@@ -71,6 +71,7 @@ async def get_db():
 # These are called "Pydantic models" or "schemas"
 # They define the structure of data that will be sent to and from the API
 
+
 class NurseryItemBase(BaseModel):
     genus: str
     species: str
@@ -164,9 +165,7 @@ async def get_all_nursery_items(db: AsyncSession = Depends(get_db)):
     return result.scalars().all()
 
 
-@app.post(
-    "/nursery-items", response_model=NurseryItemResponse, status_code=201
-)
+@app.post("/nursery-items", response_model=NurseryItemResponse, status_code=201)
 async def create_nursery_item(
     item: NurseryItemCreate, db: AsyncSession = Depends(get_db)
 ):
@@ -189,9 +188,7 @@ async def patch_nursery_item(
     item_update: NurseryItemUpdate,
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(
-        select(NurseryItem).where(NurseryItem.id == item_id)
-    )
+    result = await db.execute(select(NurseryItem).where(NurseryItem.id == item_id))
     db_item = result.scalar_one_or_none()
     if db_item is None:
         raise HTTPException(
@@ -208,12 +205,8 @@ async def patch_nursery_item(
 
 
 @app.delete("/nursery-items/{item_id}", status_code=204)
-async def delete_nursery_item(
-    item_id: int, db: AsyncSession = Depends(get_db)
-):
-    result = await db.execute(
-        select(NurseryItem).where(NurseryItem.id == item_id)
-    )
+async def delete_nursery_item(item_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(NurseryItem).where(NurseryItem.id == item_id))
     db_item = result.scalar_one_or_none()
     if db_item is None:
         raise HTTPException(
@@ -223,6 +216,7 @@ async def delete_nursery_item(
     await db.delete(db_item)
     await db.commit()
     return None
+
 
 # Step 13: Serve static files (frontend) in production
 # This must come AFTER all API routes so API routes are matched first
