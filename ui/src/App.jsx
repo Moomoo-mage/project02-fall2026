@@ -1,32 +1,109 @@
-import React, { useState } from 'react'; // Add useState
+import React, { useState } from 'react';
 import './globals.css';
-import Todos from './Todos';
-import CreateTodo from './CreateTodo';
+import AppBar from '@mui/material/AppBar';
+import Toolbar from '@mui/material/Toolbar';
+import Typography from '@mui/material/Typography';
+import Container from '@mui/material/Container';
+import Stack from '@mui/material/Stack';
+import Paper from '@mui/material/Paper';
+import Snackbar from '@mui/material/Snackbar';
+import Alert from '@mui/material/Alert';
+import NurseryItems from './NurseryItems';
+import CreateNurseryItem from './CreateNurseryItem';
 
 const API_URL = 'http://localhost:8000';
 
 export default function App() {
-    const [refreshTrigger, setRefreshTrigger] = useState(0); // Add this
+    const [refreshTrigger, setRefreshTrigger] = useState(0);
+    const [snackbar, setSnackbar] = useState({
+        open: false,
+        message: '',
+        severity: 'success',
+    });
 
-    function refreshTodos() {
-        // Add this function
+    function refreshItems() {
         setRefreshTrigger((prev) => prev + 1);
+    }
+
+    function showSnackbar(message, severity = 'success') {
+        setSnackbar({ open: true, message, severity });
+    }
+
+    function handleSnackbarClose(_event, reason) {
+        if (reason === 'clickaway') {
+            return;
+        }
+        setSnackbar((prev) => ({ ...prev, open: false }));
+    }
+
+    function handleItemCreated() {
+        refreshItems();
+        showSnackbar('Plant added');
+    }
+
+    function handleItemDeleted() {
+        showSnackbar('Plant deleted');
     }
 
     return (
         <>
-            <header>
-                <h1>TODO List</h1>
-            </header>
-            <main>
-                <Todos API_URL={API_URL} refreshTrigger={refreshTrigger} />{' '}
-                {/* Add prop */}
-                <CreateTodo
-                    API_URL={API_URL}
-                    onTodoCreated={refreshTodos}
-                />{' '}
-                {/* Add prop */}
-            </main>
+            <AppBar position="static" color="primary" elevation={0}>
+                <Toolbar>
+                    <Typography
+                        variant="h1"
+                        component="h1"
+                        sx={{ flexGrow: 1 }}
+                    >
+                        Nursery Inventory
+                    </Typography>
+                </Toolbar>
+            </AppBar>
+            <Container maxWidth="md" sx={{ py: 4 }}>
+                <Stack spacing={3}>
+                    <Paper elevation={1} sx={{ p: 2 }}>
+                        <Typography
+                            variant="h6"
+                            color="primary"
+                            sx={{ mb: 2, fontWeight: 600 }}
+                        >
+                            Current stock
+                        </Typography>
+                        <NurseryItems
+                            API_URL={API_URL}
+                            refreshTrigger={refreshTrigger}
+                            onItemDeleted={handleItemDeleted}
+                        />
+                    </Paper>
+                    <Paper elevation={1} sx={{ p: 2 }}>
+                        <Typography
+                            variant="h6"
+                            color="primary"
+                            sx={{ mb: 1, fontWeight: 600 }}
+                        >
+                            Add a plant
+                        </Typography>
+                        <CreateNurseryItem
+                            API_URL={API_URL}
+                            onItemCreated={handleItemCreated}
+                        />
+                    </Paper>
+                </Stack>
+            </Container>
+            <Snackbar
+                open={snackbar.open}
+                autoHideDuration={6000}
+                onClose={handleSnackbarClose}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+            >
+                <Alert
+                    onClose={handleSnackbarClose}
+                    severity={snackbar.severity}
+                    variant="filled"
+                    sx={{ width: '100%' }}
+                >
+                    {snackbar.message}
+                </Alert>
+            </Snackbar>
         </>
     );
 }
