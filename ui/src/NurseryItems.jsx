@@ -1,4 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
+import Chip from '@mui/material/Chip';
+import Button from '@mui/material/Button';
+import Box from '@mui/material/Box';
+import Divider from '@mui/material/Divider';
 
 export default function NurseryItems({ API_URL, refreshTrigger }) {
     const [items, setItems] = useState([]);
@@ -20,31 +26,67 @@ export default function NurseryItems({ API_URL, refreshTrigger }) {
         fetchItems();
     }
 
+    if (items.length === 0) {
+        return (
+            <Typography color="text.secondary">
+                No plants in inventory yet.
+            </Typography>
+        );
+    }
+
     return (
-        <div className="todos-container">
-            <ul>
-                {items.map((item) => (
-                    <li key={item.id}>
-                        <div>
-                            <span>
-                                {item.available ? 'Available' : 'Unavailable'}
-                            </span>{' '}
-                            <span>
-                                {item.deer_resistant
-                                    ? 'Deer resistant'
-                                    : 'Not deer resistant'}
-                            </span>
-                            <br />
+        <Stack spacing={2} divider={<Divider flexItem />}>
+            {items.map((item) => (
+                <Box
+                    key={item.id}
+                    sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 2,
+                    }}
+                >
+                    <Box>
+                        <Stack direction="row" spacing={1} sx={{ mb: 1 }}>
+                            <Chip
+                                size="small"
+                                color={item.available ? 'success' : 'default'}
+                                label={
+                                    item.available ? 'Available' : 'Unavailable'
+                                }
+                            />
+                            <Chip
+                                size="small"
+                                color={
+                                    item.deer_resistant ? 'secondary' : 'default'
+                                }
+                                variant={
+                                    item.deer_resistant ? 'filled' : 'outlined'
+                                }
+                                label={
+                                    item.deer_resistant
+                                        ? 'Deer resistant'
+                                        : 'Not deer resistant'
+                                }
+                            />
+                        </Stack>
+                        <Typography variant="subtitle1" fontWeight={600}>
                             {item.genus} {item.species}
-                            <br />
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
                             Hardiness: {item.hardiness}
-                        </div>
-                        <button onClick={() => deleteItem(item.id)}>
-                            Delete
-                        </button>
-                    </li>
-                ))}
-            </ul>
-        </div>
+                        </Typography>
+                    </Box>
+                    <Button
+                        color="error"
+                        variant="outlined"
+                        size="small"
+                        onClick={() => deleteItem(item.id)}
+                    >
+                        Delete
+                    </Button>
+                </Box>
+            ))}
+        </Stack>
     );
 }

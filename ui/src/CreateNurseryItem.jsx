@@ -1,4 +1,9 @@
 import React, { useState } from 'react';
+import Box from '@mui/material/Box';
+import TextField from '@mui/material/TextField';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Checkbox from '@mui/material/Checkbox';
+import Button from '@mui/material/Button';
 
 export default function CreateNurseryItem({ API_URL, onItemCreated }) {
     const [genus, setGenus] = useState('');
@@ -33,49 +38,60 @@ export default function CreateNurseryItem({ API_URL, onItemCreated }) {
     }
 
     return (
-        <form className="form-container" onSubmit={handleSubmit}>
-            <input
-                type="text"
-                placeholder="Genus"
+        <Box
+            component="form"
+            onSubmit={handleSubmit}
+            sx={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 2,
+                pt: 1,
+            }}
+            noValidate
+            autoComplete="off"
+        >
+            <TextField
+                required
+                fullWidth
+                label="Genus"
                 value={genus}
                 onChange={(e) => setGenus(e.target.value)}
-                required
             />
-            <input
-                type="text"
-                placeholder="Species"
+            <TextField
+                required
+                fullWidth
+                label="Species"
                 value={species}
                 onChange={(e) => setSpecies(e.target.value)}
-                required
             />
-            <input
-                type="text"
-                placeholder="Hardiness (e.g. Zone 5)"
+            <TextField
+                required
+                fullWidth
+                label="Hardiness"
                 value={hardiness}
                 onChange={(e) => setHardiness(e.target.value)}
-                required
             />
-            <label>
-                <input
-                    type="checkbox"
-                    checked={available}
-                    onChange={(e) => setAvailable(e.target.checked)}
-                />{' '}
-                Available
-            </label>
-            <label>
-                <input
-                    type="checkbox"
-                    checked={deerResistant}
-                    onChange={(e) => setDeerResistant(e.target.checked)}
-                />{' '}
-                Deer resistant
-            </label>
-            <button type="submit">Add Nursery Item</button>
-            <div className="side-note">
-                The inventory list will automatically update after adding a new
-                item!
-            </div>
-        </form>
+            <FormControlLabel
+                control={
+                    <Checkbox
+                        checked={available}
+                        onChange={(e) => setAvailable(e.target.checked)}
+                    />
+                }
+                label="Available"
+            />
+            <FormControlLabel
+                control={
+                    <Checkbox
+                        checked={deerResistant}
+                        onChange={(e) => setDeerResistant(e.target.checked)}
+                    />
+                }
+                label="Deer resistant"
+            />
+            <Button type="submit" variant="contained">
+                Add Nursery Item
+            </Button>
+        </Box>
     );
 }
